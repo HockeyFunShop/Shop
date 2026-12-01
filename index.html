@@ -164,7 +164,7 @@ const PRODUCTS = [
       { src: "images/ornament-pucks-red-green.jpg", alt: "Crossed sticks ornament with green tape and red letter pucks spelling SMITH" }
     ],
     price: "",
-    description: "Personalized hockey Christmas ornament: two crossed sticks with taped handles and blades, and your last name raised on a name plate with a holographic effect, or spelled out in letter pucks.",
+    description: "Personalized hockey Christmas ornament: two crossed sticks with taped handles and blades, and your custom name raised on a name plate with a holographic effect, or spelled out in letter pucks.",
     facts: ["Custom name", "Tinsel hanger included"],
     optionGroups: [
       { label: "Style", options: [
@@ -282,7 +282,7 @@ document.getElementById("products").innerHTML = PRODUCTS.map((p, pi) => {
       </div>` : ""}
       </div>`).join("");
   const nameField = p.nameField ? `
-      <label class="opt-label" for="ln-${pi}">Last name</label>
+      <label class="opt-label" for="ln-${pi}">Custom name</label>
       <input class="lastname" id="ln-${pi}" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="SMITH">` : "";
   return `
   <article class="card">
@@ -323,8 +323,8 @@ const WEB3FORMS_KEY = "a9ece2e7-6bf5-42c7-bd78-51a058c769e5"; /* paste the Web3F
 let ORDER = [];
 try { ORDER = JSON.parse(localStorage.getItem("hfs-order") || "[]"); } catch (e) { ORDER = []; }
 function saveOrder(){ try { localStorage.setItem("hfs-order", JSON.stringify(ORDER)); } catch (e) {} }
-function itemAttrs(it){ return [...it.opts.map(o => `${o.group}: ${o.value}`), ...(it.lastname ? [`Last name: ${it.lastname}`] : [])]; }
-function itemLine(it){ return [...it.opts.map(o => `${o.group}: ${o.value}`), ...(it.lastname ? [`Last name: ${it.lastname}`] : [])].join(" · "); }
+function itemAttrs(it){ return [...it.opts.map(o => `${o.group}: ${o.value}`), ...(it.lastname ? [`Custom name: ${it.lastname}`] : [])]; }
+function itemLine(it){ return [...it.opts.map(o => `${o.group}: ${o.value}`), ...(it.lastname ? [`Custom name: ${it.lastname}`] : [])].join(" · "); }
 function renderOrder(){
   const box = document.getElementById("order-items");
   box.innerHTML = ORDER.length ? ORDER.map((it, i) => `
@@ -360,7 +360,7 @@ function addToOrder(btn){
   const ln = card.querySelector(".lastname"); const lastname = ln ? ln.value.trim().toUpperCase() : "";
   if (missing && missing.startsWith("OTHER:")) { msg.className = "add-msg err"; msg.textContent = "Please type the color you'd like."; return; }
   if (missing) { msg.className = "add-msg err"; msg.textContent = `Please pick a ${missing.toLowerCase()}.`; return; }
-  if (ln && !lastname) { msg.className = "add-msg err"; msg.textContent = "Please enter the last name."; ln.focus(); return; }
+  if (ln && !lastname) { msg.className = "add-msg err"; msg.textContent = "Please enter the custom name."; ln.focus(); return; }
   const key = JSON.stringify([p.name, opts, lastname]);
   const found = ORDER.find(it => JSON.stringify([it.product, it.opts, it.lastname]) === key);
   if (found) found.qty++; else ORDER.push({ product: p.name, opts, lastname, qty: 1 });
@@ -389,7 +389,7 @@ document.getElementById("order-form").addEventListener("submit", async e => {
     itemFields[`──────── ITEM ${i + 1} ────────`] = "────────────────────────";
     itemFields[n] = `${it.product.toUpperCase()}  (QTY ${it.qty})`;
     it.opts.forEach(o => { itemFields[`${n} - ${o.group}`] = o.value; });
-    if (it.lastname) itemFields[`${n} - Last name`] = it.lastname;
+    if (it.lastname) itemFields[`${n} - Custom name`] = it.lastname;
   });
   const data = {
     access_key: WEB3FORMS_KEY,
