@@ -232,10 +232,55 @@ const PRODUCTS = [
       { label: "Colors", options: [
         { name: "Red", swatch: "#e3192f" }, { name: "Blue", swatch: "#1f86d6" }, { name: "Green", swatch: "#49dd36" },
         { name: "Orange", swatch: "#ff5a1f" }, { name: "Black", swatch: "#111111", hideWhen: { group: "Style", value: "Striped" } },
-        { name: "Other", ask: "Which color? We'll confirm if we can do it." } ] }
+        { name: "Other", ask: "Which color? We'll confirm if we can do it.", askErr: "Please type the color you'd like." } ] }
+    ]
+  },
+  {
+    name: "Puck Hype Chain",
+    photos: [],
+    placeholder: "chain",
+    price: "",
+    description: "A hype chain with a 3D-printed puck pendant. Go blank with a finish from the Finish samples below, or add a graphic.",
+    facts: ["Puck-size pendant", "Blank with your choice of finish, or with a graphic", "Photos coming soon"],
+    optionGroups: [
+      { label: "Style", options: [
+        { name: "Blank", note: "pick a finish" },
+        { name: "Graphic", ask: "Which graphic, logo or team? We'll confirm details.", askErr: "Please describe the graphic you'd like." } ] },
+      { label: "Finish", hideWhen: { group: "Style", value: "Graphic" }, options: [
+        { name: "Holo Dots" }, { name: "Holo Glitter" }, { name: "Holo Prism" }, { name: "Holo Lines" },
+        { name: "Sparkle" }, { name: "Hexagon" }, { name: "Geometric" }, { name: "Smooth" } ] }
+    ]
+  },
+  {
+    name: "Jumbo Puck Hype Chain",
+    photos: [],
+    placeholder: "chain",
+    price: "",
+    description: "The big version: a hype chain with a jumbo 3D-printed puck pendant. Go blank with a finish from the Finish samples below, or add a graphic.",
+    facts: ["Jumbo puck pendant", "Blank with your choice of finish, or with a graphic", "Photos coming soon"],
+    optionGroups: [
+      { label: "Style", options: [
+        { name: "Blank", note: "pick a finish" },
+        { name: "Graphic", ask: "Which graphic, logo or team? We'll confirm details.", askErr: "Please describe the graphic you'd like." } ] },
+      { label: "Finish", hideWhen: { group: "Style", value: "Graphic" }, options: [
+        { name: "Holo Dots" }, { name: "Holo Glitter" }, { name: "Holo Prism" }, { name: "Holo Lines" },
+        { name: "Sparkle" }, { name: "Hexagon" }, { name: "Geometric" }, { name: "Smooth" } ] }
     ]
   }
 ];
+
+/* Placeholder drawing for the hype chains until real photos are added */
+const CHAIN_SVG = `
+<svg viewBox="0 0 200 200" width="62%" aria-hidden="true">
+  <g fill="none" stroke="#9aa4ae" stroke-width="7">
+    ${[[40,18],[58,34],[74,52],[86,72]].map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="13" ry="8" transform="rotate(${i%2?60:30} ${x} ${y})"/>`).join("")}
+    ${[[160,18],[142,34],[126,52],[114,72]].map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="13" ry="8" transform="rotate(${i%2?-60:-30} ${x} ${y})"/>`).join("")}
+  </g>
+  <ellipse cx="100" cy="150" rx="62" ry="20" fill="#1d2733"/>
+  <rect x="38" y="118" width="124" height="32" fill="#1d2733"/>
+  <ellipse cx="100" cy="118" rx="62" ry="20" fill="#3a4654"/>
+  <circle cx="100" cy="92" r="9" fill="none" stroke="#9aa4ae" stroke-width="6"/>
+</svg>`;
 
 /* Placeholder drawing used until a real photo is added */
 const BALL_SVG = `
@@ -266,17 +311,17 @@ document.getElementById("products").innerHTML = PRODUCTS.map((p, pi) => {
   const ph = p.photos || [];
   const main = ph.length
     ? `<img class="main-img" src="${esc(ph[0].src)}" alt="${esc(ph[0].alt)}" loading="${pi ? "lazy" : "eager"}">`
-    : `${p.placeholder === "ornament" ? ORNAMENT_SVG : BALL_SVG}<span class="ph">Photo coming soon</span>`;
+    : `${p.placeholder === "ornament" ? ORNAMENT_SVG : p.placeholder === "chain" ? CHAIN_SVG : BALL_SVG}<span class="ph">Photo coming soon</span>`;
   const thumbs = ph.length > 1 ? `<div class="thumbs">${ph.map((x, i) =>
     `<button type="button" class="thumb${i ? "" : " sel"}" data-src="${esc(x.src)}" data-alt="${esc(x.alt)}" aria-label="Show photo ${i + 1}"
        data-umami-event="Photo thumbnail" data-umami-event-product="${esc(p.name)}" data-umami-event-photo="${i + 1}">
        <img src="${esc(x.src)}" alt="" loading="lazy"></button>`).join("")}</div>` : "";
   const groups = (p.optionGroups || []).map(g => `
-      <div class="og" data-group="${esc(g.label)}">
+      <div class="og" data-group="${esc(g.label)}"${g.hideWhen ? ` data-hide-group="${esc(g.hideWhen.group)}" data-hide-value="${esc(g.hideWhen.value)}"` : ""}>
       <div class="opt-label">${esc(g.label)}</div>
       <div class="opts">${g.options.map(o => `<button type="button" class="opt" data-value="${esc(o.name)}"${o.ask ? ` data-ask="1"` : ""}${o.hideWhen ? ` data-hide-group="${esc(o.hideWhen.group)}" data-hide-value="${esc(o.hideWhen.value)}"` : ""}
         data-umami-event="Option" data-umami-event-product="${esc(p.name)}" data-umami-event-group="${esc(g.label)}" data-umami-event-option="${esc(o.name)}">${o.swatch ? `<span class="dot" style="background:${esc(o.swatch)}"></span>` : ""}${esc(o.name)}${o.note ? ` <small>— ${esc(o.note)}</small>` : ""}</button>`).join("")}</div>
-      ${g.options.some(o => o.ask) ? `<div class="other-wrap" hidden>
+      ${g.options.some(o => o.ask) ? `<div class="other-wrap" hidden data-err="${esc(g.options.find(o => o.ask).askErr || "Please fill in the box below your choice.")}">
         <label class="opt-label" for="oth-${pi}-${esc(g.label).replace(/\W+/g, "")}">${esc(g.options.find(o => o.ask).ask)}</label>
         <input class="other-in" id="oth-${pi}-${esc(g.label).replace(/\W+/g, "")}" type="text" maxlength="40" placeholder="Purple">
       </div>` : ""}
@@ -351,14 +396,15 @@ function addToOrder(btn){
   const p = PRODUCTS[+btn.dataset.pi], card = btn.closest(".card"), msg = card.querySelector(".add-msg");
   const opts = []; let missing = null;
   card.querySelectorAll(".og").forEach(g => {
+    if (g.hidden) return;
     const sel = g.querySelector(".opt.sel");
     if (sel && sel.dataset.ask) {
       const t = g.querySelector(".other-in").value.trim();
-      if (t) opts.push({ group: g.dataset.group, value: `Other: ${t}` }); else if (!missing) missing = "OTHER:" + g.dataset.group;
+      if (t) opts.push({ group: g.dataset.group, value: `${sel.dataset.value}: ${t}` }); else if (!missing) missing = "OTHER:" + g.querySelector(".other-wrap").dataset.err;
     } else if (sel) opts.push({ group: g.dataset.group, value: sel.dataset.value }); else if (!missing) missing = g.dataset.group;
   });
   const ln = card.querySelector(".lastname"); const lastname = ln ? ln.value.trim().toUpperCase() : "";
-  if (missing && missing.startsWith("OTHER:")) { msg.className = "add-msg err"; msg.textContent = "Please type the color you'd like."; return; }
+  if (missing && missing.startsWith("OTHER:")) { msg.className = "add-msg err"; msg.textContent = missing.slice(6); return; }
   if (missing) { msg.className = "add-msg err"; msg.textContent = `Please pick a ${missing.toLowerCase()}.`; return; }
   if (ln && !lastname) { msg.className = "add-msg err"; msg.textContent = "Please enter the custom name."; ln.focus(); return; }
   const key = JSON.stringify([p.name, opts, lastname]);
@@ -430,6 +476,12 @@ document.addEventListener("click", e => {
       const sel = card.querySelector(`.og[data-group="${o.dataset.hideGroup}"] .opt.sel`);
       const hide = !!sel && sel.dataset.value === o.dataset.hideValue;
       o.hidden = hide; if (hide) o.classList.remove("sel");
+    });
+    card.querySelectorAll(".og[data-hide-group]").forEach(g => {
+      const sel = card.querySelector(`.og[data-group="${g.dataset.hideGroup}"] .opt.sel`);
+      const hide = !!sel && sel.dataset.value === g.dataset.hideValue;
+      g.hidden = hide;
+      if (hide) { g.querySelectorAll(".opt.sel").forEach(x => x.classList.remove("sel")); const w = g.querySelector(".other-wrap"); if (w) w.hidden = true; }
     });
     return;
   }
