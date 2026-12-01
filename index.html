@@ -266,8 +266,85 @@ const PRODUCTS = [
         { name: "Holo Dots" }, { name: "Holo Glitter" }, { name: "Holo Prism" }, { name: "Holo Lines" },
         { name: "Sparkle" }, { name: "Hexagon" }, { name: "Geometric" }, { name: "Smooth" } ] }
     ]
+  },
+  {
+    name: "Mini Warm-Up Cones",
+    photos: [],
+    placeholder: "cone",
+    price: "",
+    description: "Mini training cones printed in tough, flexible TPU.",
+    facts: ["Flexible TPU", "Solid or striped", "Photos coming soon"],
+    optionGroups: [
+      { label: "Style", options: [
+        { name: "Solid", note: "one color" }, { name: "Striped", note: "black + your color choice" } ] },
+      { label: "Colors", options: [
+        { name: "Red", swatch: "#e3192f" }, { name: "Blue", swatch: "#1f86d6" }, { name: "Green", swatch: "#49dd36" },
+        { name: "Orange", swatch: "#ff5a1f" }, { name: "Black", swatch: "#111111", hideWhen: { group: "Style", value: "Striped" } },
+        { name: "Other", ask: "Which color? We'll confirm if we can do it.", askErr: "Please type the color you'd like." } ] }
+    ]
+  },
+  {
+    name: "NFC Coin",
+    photos: [],
+    placeholder: "coin",
+    price: "",
+    description: "A 3D-printed coin with an NFC chip sealed inside. Tap it with a phone to open a link. Custom front and back for your team or tournament.",
+    facts: ["NFC chip built in", "Custom team or tournament design", "Photos coming soon"],
+    optionGroups: [],
+    fields: [
+      { label: "Team or tournament", placeholder: "Team name and tournament", required: true },
+      { label: "Link to open when tapped", placeholder: "Website, social page, etc." }
+    ]
+  },
+  {
+    name: "Number Bag Tag",
+    photos: [],
+    placeholder: "tag",
+    price: "",
+    description: "Multicolor jersey number tag for a hockey bag, in your choice of font and shape.",
+    facts: ["Any number 0-99", "Multicolor layers", "Photos coming soon"],
+    optionGroups: [
+      { label: "Font", options: [ { name: "College" }, { name: "Firecat" } ] },
+      { label: "Shape", options: [ { name: "Flat puck" }, { name: "Full puck" } ] }
+    ],
+    fields: [
+      { label: "Number", placeholder: "17", required: true, max: 2, numeric: true, pattern: "^[0-9]{1,2}$", err: "Please enter a number from 0 to 99." },
+      { label: "Colors", placeholder: "Navy, white and red" }
+    ]
+  },
+  {
+    name: "Number Hair Tie Tag",
+    photos: [],
+    placeholder: "tag",
+    price: "",
+    description: "Multicolor jersey number tag in the College font. Comes with a hair tie.",
+    facts: ["Any number 0-99", "Hair tie included", "Photos coming soon"],
+    optionGroups: [],
+    fields: [
+      { label: "Number", placeholder: "17", required: true, max: 2, numeric: true, pattern: "^[0-9]{1,2}$", err: "Please enter a number from 0 to 99." },
+      { label: "Colors", placeholder: "Navy, white and red" }
+    ]
   }
 ];
+
+/* More placeholder drawings until real photos are added */
+const CONE_SVG = `
+<svg viewBox="0 0 200 200" width="55%" aria-hidden="true">
+  <path d="M100 30 L140 150 L60 150 Z" fill="#ff5a1f"/><path d="M86 72 L114 72 L121 94 L79 94 Z" fill="#1b1b1f"/>
+  <path d="M73 112 L127 112 L134 132 L66 132 Z" fill="#1b1b1f"/><ellipse cx="100" cy="156" rx="58" ry="12" fill="#1b1b1f"/>
+</svg>`;
+const COIN_SVG = `
+<svg viewBox="0 0 200 200" width="55%" aria-hidden="true">
+  <circle cx="100" cy="100" r="72" fill="#1d2733"/><circle cx="100" cy="100" r="58" fill="none" stroke="#c6ff00" stroke-width="5"/>
+  <path d="M84 82 Q100 70 116 82 M78 92 Q100 74 122 92 M90 72 Q100 66 110 72" fill="none" stroke="#4cc9f0" stroke-width="5" stroke-linecap="round" transform="translate(0 18)"/>
+  <circle cx="100" cy="122" r="6" fill="#4cc9f0"/>
+</svg>`;
+const TAG_SVG = `
+<svg viewBox="0 0 200 200" width="58%" aria-hidden="true">
+  <circle cx="100" cy="108" r="70" fill="#1d2733"/><circle cx="100" cy="108" r="58" fill="none" stroke="#c6ff00" stroke-width="5"/>
+  <rect x="80" y="22" width="40" height="18" rx="9" fill="none" stroke="#9aa4ae" stroke-width="6"/>
+  <text x="100" y="132" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="64" fill="#ffffff">17</text>
+</svg>`;
 
 /* Placeholder drawing for the hype chains until real photos are added */
 const CHAIN_SVG = `
@@ -311,7 +388,7 @@ document.getElementById("products").innerHTML = PRODUCTS.map((p, pi) => {
   const ph = p.photos || [];
   const main = ph.length
     ? `<img class="main-img" src="${esc(ph[0].src)}" alt="${esc(ph[0].alt)}" loading="${pi ? "lazy" : "eager"}">`
-    : `${p.placeholder === "ornament" ? ORNAMENT_SVG : p.placeholder === "chain" ? CHAIN_SVG : BALL_SVG}<span class="ph">Photo coming soon</span>`;
+    : `${({ ornament: ORNAMENT_SVG, chain: CHAIN_SVG, cone: CONE_SVG, coin: COIN_SVG, tag: TAG_SVG })[p.placeholder] || BALL_SVG}<span class="ph">Photo coming soon</span>`;
   const thumbs = ph.length > 1 ? `<div class="thumbs">${ph.map((x, i) =>
     `<button type="button" class="thumb${i ? "" : " sel"}" data-src="${esc(x.src)}" data-alt="${esc(x.alt)}" aria-label="Show photo ${i + 1}"
        data-umami-event="Photo thumbnail" data-umami-event-product="${esc(p.name)}" data-umami-event-photo="${i + 1}">
@@ -340,6 +417,9 @@ document.getElementById("products").innerHTML = PRODUCTS.map((p, pi) => {
       ${p.facts?.length ? `<ul class="facts">${p.facts.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
       ${groups}
       ${nameField}
+      ${(p.fields || []).map((f, fi) => `
+      <label class="opt-label" for="fd-${pi}-${fi}">${esc(f.label)}${f.required ? "" : " (optional)"}</label>
+      <input class="detail-in other-in" id="fd-${pi}-${fi}" data-fi="${fi}" type="text" maxlength="${f.max || 60}"${f.numeric ? ' inputmode="numeric"' : ""} placeholder="${esc(f.placeholder || "")}">`).join("")}
       <button type="button" class="add-btn" data-pi="${pi}">Add to order list</button>
       <div class="add-msg" role="status"></div>
     </div>
@@ -407,6 +487,14 @@ function addToOrder(btn){
   if (missing && missing.startsWith("OTHER:")) { msg.className = "add-msg err"; msg.textContent = missing.slice(6); return; }
   if (missing) { msg.className = "add-msg err"; msg.textContent = `Please pick a ${missing.toLowerCase()}.`; return; }
   if (ln && !lastname) { msg.className = "add-msg err"; msg.textContent = "Please enter the custom name."; ln.focus(); return; }
+  const details = [];
+  for (const inp of card.querySelectorAll(".detail-in")) {
+    const f = p.fields[+inp.dataset.fi], v = inp.value.trim();
+    if (f.required && !v) { msg.className = "add-msg err"; msg.textContent = `Please enter the ${f.label.toLowerCase()}.`; inp.focus(); return; }
+    if (v && f.pattern && !new RegExp(f.pattern).test(v)) { msg.className = "add-msg err"; msg.textContent = f.err; inp.focus(); return; }
+    if (v) details.push({ group: f.label, value: v });
+  }
+  opts.push(...details);
   const key = JSON.stringify([p.name, opts, lastname]);
   const found = ORDER.find(it => JSON.stringify([it.product, it.opts, it.lastname]) === key);
   if (found) found.qty++; else ORDER.push({ product: p.name, opts, lastname, qty: 1 });
